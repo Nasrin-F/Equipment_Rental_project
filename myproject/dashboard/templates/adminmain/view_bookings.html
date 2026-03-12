@@ -1,0 +1,124 @@
+{% load static %}
+{% include 'header.html' %}
+{% include 'messages.html' %}
+
+<div class="container mt-5 pt-4">
+  <h3 class="mb-5 mt-5 text-center">All Bookings</h3>
+
+  <div class="card shadow-sm">
+    <div class="card-body table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-dark text-center">
+          <tr>
+            <th>#</th>
+            <th>Tool</th>
+            <th>Owner</th>
+            <th>Renter</th>
+            <th>Dates</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for b in bookings %}
+          <tr class="text-center">
+            <td>{{ forloop.counter }}</td>
+            <td>{{ b.tool.toolname }}</td>
+            <td>{{ b.tool.user.username }}</td>
+            <td>{{ b.renter.username }}</td>
+            <td>{{ b.date_from }} → {{ b.date_to }}</td>
+
+            <!-- STATUS BADGE -->
+            <td>
+              {% if b.status == 'pending' %}
+                <span class="badge bg-warning text-dark py-2 px-3">Pending</span>
+              {% elif b.status == 'approved' %}
+                <span class="badge bg-success py-2 px-3">Approved</span>
+              {% elif b.status == 'rejected' %}
+                <span class="badge bg-danger py-2 px-3">Rejected</span>
+              {% elif b.status == 'paid' %}
+                <span class="badge bg-info text-dark py-2 px-3">Paid</span>
+              {% elif b.status == 'cancelled' %}
+                <span class="badge bg-secondary py-2 px-3">Cancelled</span>
+              {% else %}
+                <span class="badge bg-dark py-2 px-3">{{ b.status|title }}</span>
+              {% endif %}
+            </td>
+
+            <td>₹ {{ b.total_price }}</td>
+
+            <!-- ACTION BUTTON -->
+            <td>
+              <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <button class="btn btn-sm btn-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteBookingModal{{ b.id }}">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- DELETE BOOKING MODAL -->
+          <div class="modal fade" id="deleteBookingModal{{ b.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+
+                <div class="modal-header">
+                  <h5 class="modal-title">Delete Booking</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body text-start">
+                  Are you sure you want to <strong>delete</strong> this booking?<br><br>
+                  <strong>Tool:</strong> {{ b.tool.toolname }}<br>
+                  <strong>Owner:</strong> {{ b.tool.user.username }}<br>
+                  <strong>Renter:</strong> {{ b.renter.username }}<br>
+                  <strong>Dates:</strong> {{ b.date_from }} → {{ b.date_to }}
+                </div>
+
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                  </button>
+
+                  <a href="{% url 'dashboard:delete_booking' b.id %}"
+                     class="btn btn-danger">
+                    Yes, Delete
+                  </a>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">
+              No bookings available
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="{% url 'dashboard:mydashboard' %}" class="btn btn-outline-dark">
+      ← Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<!-- Optional: ensure table rows are vertically centered -->
+<style>
+  .table td, .table th {
+    vertical-align: middle;
+  }
+</style>
+
+{% include 'footer.html' %}

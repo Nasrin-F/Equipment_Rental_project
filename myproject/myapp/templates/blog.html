@@ -1,0 +1,140 @@
+{% load static %}
+{% include 'header.html' %}
+
+<!-- PAGE HEADER -->
+<div class="py-5" style="background-color:#f8f9fa;">
+  <div class="container text-center mt-5">
+    <h1 class="display-5 fw-bold mb-3">Blog</h1>
+    <nav class="custom-breadcrumbs text-muted">
+      <a href="{% url 'myapp:home' %}" class="text-muted text-decoration-none">Home</a> 
+      <span class="mx-2">/</span> 
+      <span>Blog</span>
+    </nav>
+  </div>
+</div>
+
+<!-- BLOG GRID SECTION -->
+<div class="site-section bg-light py-5">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- Blog Post 1 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="post-entry-1 h-100 rounded shadow-sm bg-white transition-hover">
+          <a href="#"><img src="{% static 'images/drilling_machine.jfif' %}" alt="Drilling Machine" class="img-fluid rounded-top"></a>
+          <div class="post-entry-1-contents p-3">
+            <h2 class="h6 mb-2"><a href="#" class="text-dark">Choosing the Right Drilling Machine for Your Project</a></h2>
+            <span class="meta text-muted d-inline-block mb-2">Jan 10, 2026 <span class="mx-1">by</span> <a href="#" class="text-muted">Admin</a></span>
+            <p class="small text-muted mb-0">Learn how to select the perfect drilling machine for your construction or DIY needs. Maximize efficiency and safety with the right tool.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blog Post 2 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="post-entry-1 h-100 rounded shadow-sm bg-white transition-hover">
+          <a href="#"><img src="{% static 'images/concrete_mixer.webp' %}" alt="Concrete Mixer" class="img-fluid rounded-top"></a>
+          <div class="post-entry-1-contents p-3">
+            <h2 class="h6 mb-2"><a href="#" class="text-dark">5 Tips for Safe and Efficient Concrete Mixing</a></h2>
+            <span class="meta text-muted d-inline-block mb-2">Feb 05, 2026 <span class="mx-1">by</span> <a href="#" class="text-muted">Admin</a></span>
+            <p class="small text-muted mb-0">Discover best practices for mixing concrete with rented equipment. Save time and reduce errors with these essential tips.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blog Post 3 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="post-entry-1 h-100 rounded shadow-sm bg-white transition-hover">
+          <a href="#"><img src="{% static 'images/jigsaw.webp' %}" alt="Jigsaw" class="img-fluid rounded-top"></a>
+          <div class="post-entry-1-contents p-3">
+            <h2 class="h6 mb-2"><a href="#" class="text-dark">How to Make Precise Cuts with a Jigsaw</a></h2>
+            <span class="meta text-muted d-inline-block mb-2">Mar 12, 2026 <span class="mx-1">by</span> <a href="#" class="text-muted">Admin</a></span>
+            <p class="small text-muted mb-0">Step-by-step guide for using a jigsaw safely and accurately. Perfect for woodworking and metal projects.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blog Post 4 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="post-entry-1 h-100 rounded shadow-sm bg-white transition-hover">
+          <a href="#"><img src="{% static 'images/angle_grinder.jfif' %}" alt="Angle Grinder" class="img-fluid rounded-top"></a>
+          <div class="post-entry-1-contents p-3">
+            <h2 class="h6 mb-2"><a href="#" class="text-dark">Angle Grinder Safety Tips Every Operator Should Know</a></h2>
+            <span class="meta text-muted d-inline-block mb-2">Apr 02, 2026 <span class="mx-1">by</span> <a href="#" class="text-muted">Admin</a></span>
+            <p class="small text-muted mb-0">Learn essential safety measures and handling techniques for using an angle grinder efficiently and accident-free.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blog Post 5 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="post-entry-1 h-100 rounded shadow-sm bg-white transition-hover">
+          <a href="#"><img src="{% static 'images/tile_cutter.webp' %}" alt="Tile Cutter" class="img-fluid rounded-top"></a>
+          <div class="post-entry-1-contents p-3">
+            <h2 class="h6 mb-2"><a href="#" class="text-dark">Accurate Tile Cutting: Tips for Renters</a></h2>
+            <span class="meta text-muted d-inline-block mb-2">May 15, 2026 <span class="mx-1">by</span> <a href="#" class="text-muted">Admin</a></span>
+            <p class="small text-muted mb-0">Get professional results when cutting tiles for flooring or walls. Learn how to handle a rented tile cutter like a pro.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blog Post 6 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="post-entry-1 h-100 rounded shadow-sm bg-white transition-hover">
+          <a href="#"><img src="{% static 'images/circular_saw.avif' %}" alt="Circular Saw" class="img-fluid rounded-top"></a>
+          <div class="post-entry-1-contents p-3">
+            <h2 class="h6 mb-2"><a href="#" class="text-dark">Circular Saw Essentials for Construction Projects</a></h2>
+            <span class="meta text-muted d-inline-block mb-2">Jun 08, 2026 <span class="mx-1">by</span> <a href="#" class="text-muted">Admin</a></span>
+            <p class="small text-muted mb-0">Maximize precision and safety when using a circular saw. Tips and tricks for first-time renters and experienced users alike.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="row mt-4">
+      <div class="col-12 text-center">
+        <div class="custom-pagination">
+          <a href="#">1</a>
+          <span>2</span>
+          <a href="#">3</a>
+          <a href="#">4</a>
+          <a href="#">5</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.transition-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+.post-entry-1 {
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.post-entry-1 img {
+  transition: transform 0.3s ease;
+}
+.post-entry-1:hover img {
+  transform: scale(1.05);
+}
+.post-entry-1-contents h2 a {
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.post-entry-1-contents p {
+  font-size: 0.875rem;
+}
+.meta a {
+  text-decoration: none;
+}
+</style>
+
+{% include 'footer.html' %}

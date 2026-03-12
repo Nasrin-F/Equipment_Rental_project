@@ -1,0 +1,171 @@
+{% load static %}
+{% include 'header.html' %}
+{% include 'messages.html' %}
+
+<div class="site-section bg-light">
+  <div class="container">
+
+    <div class="row mb-4 mt-5">
+      <div class="col text-center">
+        <h2 class="mb-2">Booking Requests</h2>
+        <p class="text-muted">Manage booking requests for your tools</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-dark text-center">
+            <tr>
+              <th>#</th>
+              <th>Tool</th>
+              <th>Requested By</th>
+              <th>Dates</th>
+              <th>Quantity required</th>
+              <th>Contact</th>
+              <th>Message</th>
+              <th>Requested On</th>
+              <th>Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for booking in bookings %}
+            <tr class="text-center">
+              <td>{{ forloop.counter }}</td>
+              <td><strong>{{ booking.tool.toolname }}</strong></td>
+              <td>{{ booking.renter.username }}</td>
+              <td>
+                {{ booking.date_from }}<br>
+                <small>to</small><br>
+                {{ booking.date_to }}
+              </td>
+               <td>{{ booking.quantity }}</td>
+              <td>{{ booking.contactnumber }}</td>
+              <td>
+                {% if booking.message %}
+                  {{ booking.message }}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>{{ booking.created_at|date:"d M Y" }}</td>
+              <td>₹ {{ booking.total_price }}</td>
+
+              <td>
+                {% if booking.status == 'pending' %}
+                  <button class="btn btn-sm btn-success mb-1"
+                          data-bs-toggle="modal"
+                          data-bs-target="#acceptModal{{ booking.id }}">
+                    Accept
+                  </button>
+
+                  <button class="btn btn-sm btn-danger mb-1"
+                          data-bs-toggle="modal"
+                          data-bs-target="#rejectModal{{ booking.id }}">
+                    Reject
+                  </button>
+                {% elif booking.status == 'approved' %}
+                  <span class="badge bg-success">Approved</span>
+                {% elif booking.status == 'rejected' %}
+                  <span class="badge bg-danger">Rejected</span>
+                {% elif booking.status == 'paid' %}
+                  <span class="badge bg-info text-dark mb-1">Paid</span><br>
+
+                  <a href="{% url 'mynewapp:view_receipt' booking.id %}" 
+                    class="btn btn-sm btn-outline-primary mt-1">
+                    View Receipt
+                  </a>
+
+                {% elif booking.status == 'completed' %}
+                  <span class="badge bg-secondary">Completed</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            <!-- ACCEPT MODAL -->
+            <div class="modal fade" id="acceptModal{{ booking.id }}" tabindex="-1">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                  <div class="modal-header">
+                    <h5 class="modal-title">Accept Booking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <div class="modal-body">
+                    Are you sure you want to <strong>accept</strong> this booking?<br><br>
+                    <strong>Tool:</strong> {{ booking.tool.toolname }}<br>
+                    <strong>Requested by:</strong> {{ booking.renter.username }}
+                  </div>
+
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                      Cancel
+                    </button>
+
+                    <a href="{% url 'mynewapp:update_booking' booking.id 'approved' %}"
+                       class="btn btn-success">
+                      Yes, Accept
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- REJECT MODAL -->
+            <div class="modal fade" id="rejectModal{{ booking.id }}" tabindex="-1">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                  <div class="modal-header">
+                    <h5 class="modal-title">Reject Booking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <div class="modal-body">
+                    Are you sure you want to <strong>reject</strong> this booking?<br><br>
+                    <strong>Tool:</strong> {{ booking.tool.toolname }}<br>
+                    <strong>Requested by:</strong> {{ booking.renter.username }}
+                  </div>
+
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                      Cancel
+                    </button>
+
+                    <a href="{% url 'mynewapp:update_booking' booking.id 'rejected' %}"
+                       class="btn btn-danger">
+                      Yes, Reject
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            {% empty %}
+            <tr>
+              <td colspan="9" class="text-center text-muted py-4">
+                No booking requests yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="{% url 'mynewapp:myprofile' %}" class="btn btn-outline-dark">
+        ← Back to Profile
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}

@@ -1,0 +1,36 @@
+{% include 'header.html' %}
+
+<div class="container mt-5 pt-5">
+  <div class="card shadow p-4">
+    <h3 class="text-center mb-4">Payment Receipt</h3>
+
+    <hr>
+
+    <p><strong>Tool:</strong> {{ booking.tool.toolname }}</p>
+    <p><strong>Owner:</strong> {{ booking.tool.user.username }}</p>
+    <p><strong>Renter:</strong> {{ booking.renter.username }}</p>
+    <p><strong>Dates:</strong> {{ booking.date_from }} → {{ booking.date_to }}</p>
+    <p><strong>Total Days:</strong> {{ days }}</p>
+
+<hr>
+
+<p><strong>Total Paid:</strong> ₹ {{ total_price }}</p>
+
+{% if is_owner %}
+  <p><strong>Platform Fee (5%):</strong> ₹ {{ platform_fee }}</p>
+  <p><strong>Your Earnings:</strong> ₹ {{ owner_earning }}</p>
+{% endif %}
+
+
+    <hr>
+
+    <div class="text-center mt-3">
+      <a href="javascript:window.print()" class="btn btn-dark">
+        🖨 Print Receipt
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}

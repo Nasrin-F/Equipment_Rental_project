@@ -1,0 +1,105 @@
+{% load static %}
+{% include 'header.html' %}
+
+<div class="container my-5">
+
+  <h3 class="fw-bold mb-4">Your Rental Cart</h3>
+
+  {% if cart_items %}
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+{% include 'messages.html' %}
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Tool</th>
+            <th>Owner</th>
+            <th>Price / day</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for item in cart_items %}
+          <tr>
+
+            <!-- IMAGE -->
+            <td style="width:120px;">
+              {% if item.tool.toolimage %}
+                <img src="{{ item.tool.toolimage.url }}"
+                     class="img-fluid rounded"
+                     style="height:80px; width:80px; object-fit:contain;">
+              {% else %}
+                <img src="{% static 'images/default_tool.jpg' %}"
+                     class="img-fluid rounded"
+                     style="height:80px; width:80px; object-fit:contain;">
+              {% endif %}
+            </td>
+
+            <!-- TOOL NAME -->
+            <td>
+              <strong>{{ item.tool.toolname }}</strong>
+            </td>
+
+            <!-- OWNER NAME -->
+            <td>
+              {% if item.tool.user %}
+                {{ item.tool.user.get_full_name|default:item.tool.user.username }}
+              {% else %}
+                Unknown
+              {% endif %}
+            </td>
+
+            <!-- PRICE -->
+            <td>
+              ₹{{ item.tool.toolprice }}
+            </td>
+
+            <!-- QUANTITY -->
+        <td>
+            <a href="{% url 'mynewapp:update_cart' item.tool.id 'decrease' %}" class="btn btn-sm btn-outline-secondary">-</a>
+            {{ item.quantity }}
+            <a href="{% url 'mynewapp:update_cart' item.tool.id 'increase' %}" class="btn btn-sm btn-outline-secondary">+</a>
+        </td>
+
+            <!-- SUBTOTAL -->
+            <td>
+              ₹{{ item.subtotal }}
+            </td>
+
+            <!-- REMOVE -->
+            <td>
+              <a href="{% url 'mynewapp:remove_from_cart' item.tool.id %}"
+                 class="btn btn-sm btn-outline-danger">
+                 Remove
+              </a>
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="text-end mt-4">
+        <h5>Daily Total: ₹{{ total_price }}</h5>
+        <a href="{% url 'mynewapp:checkout' %}" class="btn btn-dark mt-2">
+           Proceed to Checkout
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  {% else %}
+    <div class="alert alert-info">
+      Your cart is empty.
+    </div>
+  {% endif %}
+
+</div>
+
+{% include 'footer.html' %}

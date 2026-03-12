@@ -1,0 +1,181 @@
+{% load static %}
+
+{% include 'header.html' %}
+{% include 'messages.html' %}
+
+<!-- HERO SECTION -->
+
+<div class="hero-section"
+style="
+background: linear-gradient(rgba(0,0,0,0.65),rgba(0,0,0,0.65)),
+url('{% static "images/image.jpg" %}');
+background-size:cover;
+background-position:center;
+padding:140px 0;
+color:white;
+">
+
+<div class="container">
+
+<div class="row justify-content-center text-center">
+
+<div class="col-lg-8">
+
+<h1 class="fw-bold display-4 mb-3" style="color:#F5E8C7;;">
+Rent Professional Tools Easily
+</h1>
+
+<p class="lead mb-5">
+Browse industrial equipment, choose your dates, and get tools ready for your project.
+</p>
+
+<!-- SEARCH BOX -->
+
+<div class="bg-white p-4 rounded shadow-lg">
+  <form class="trip-form" method="GET" action="{% url 'mynewapp:listing' %}">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <select name="q" class="form-control">
+          <option value="">Select Equipment</option>
+          <option value="drilling">Drill Machine</option>
+          <option value="wood">Wood Cutter</option>
+          <option value="tile">Tile Cutter</option>
+          <option value="concrete">Concrete Mixer</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <input type="date" name="pickup_date" class="form-control">
+      </div>
+
+      <div class="col-md-3">
+        <input type="date" name="drop_date" class="form-control">
+      </div>
+
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-dark w-100">
+          Search Tools
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- HOW IT WORKS -->
+
+<div class="site-section py-5">
+
+<div class="container text-center">
+
+<h2 class="fw-bold mb-3">How It Works</h2>
+<p class="text-muted mb-5">
+Rent tools in just three simple steps
+</p>
+
+<div class="row">
+
+<div class="col-lg-4 mb-4">
+
+<div class="p-4 shadow-sm rounded h-100">
+
+<h1 class="fw-bold text-dark mb-3">01</h1>
+
+<h4>Select Equipment</h4>
+
+<p class="text-muted">
+Choose tools or machinery from our wide range of construction equipment.
+</p>
+
+</div>
+
+</div>
+
+
+<div class="col-lg-4 mb-4">
+
+<div class="p-4 shadow-sm rounded h-100">
+
+<h1 class="fw-bold text-dark mb-3">02</h1>
+
+<h4>Fill Rental Details</h4>
+
+<p class="text-muted">
+Select rental dates, quantity, and confirm availability instantly.
+</p>
+
+</div>
+
+</div>
+
+
+<div class="col-lg-4 mb-4">
+
+<div class="p-4 shadow-sm rounded h-100">
+
+<h1 class="fw-bold text-dark mb-3">03</h1>
+
+<h4>Confirm & Receive</h4>
+
+<p class="text-muted">
+Complete the booking and get tools ready for your project.
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- CTA SECTION -->
+
+<div style="background:#111;padding:70px 0;color:white">
+
+<div class="container">
+
+<div class="row align-items-center">
+
+<div class="col-lg-8">
+
+<h2 class="fw-bold mb-2">
+Start Your Project Today
+</h2>
+
+<p class="text-light mb-0">
+Browse our equipment catalog and rent tools instantly.
+</p>
+
+</div>
+
+<div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+
+<a href="{% url 'mynewapp:listing' %}"
+class="btn btn-light btn-lg px-4">
+
+Browse Equipment
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+{% include 'footer.html' %}

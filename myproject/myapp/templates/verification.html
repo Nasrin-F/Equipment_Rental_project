@@ -1,0 +1,66 @@
+{% load static %}
+{% include 'header.html' %}
+
+
+
+<div class="site-section bg-light">
+  <div class="container">
+
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+
+        <div class="card shadow-sm">
+          <div class="card-body">
+
+            <h4 class="text-center mb-3">Verify OTP</h4>
+            <p class="text-center text-muted">
+              Please enter the 6-digit OTP sent to your email/phone
+            </p>
+
+            <!-- OTP Form -->
+            <form method="POST"  action="{% url 'myapp:confirm_account' user.id %}">
+              {% csrf_token %}
+              
+             {% include 'messages.html' %}
+
+              <div class="mb-3">
+                <label class="form-label">Enter OTP</label>
+                <input
+                  type="text"
+                  name="otp"
+                  maxlength="6"
+                  class="form-control text-center"
+                  placeholder="Enter your OTP"
+                  required
+                >
+              </div>
+
+              <button type="submit" class="btn btn-dark w-100">
+                Verify OTP
+              </button>
+            </form>
+
+            <!-- Resend OTP -->
+            <div class="text-center mt-3">
+  <small class="text-muted">
+    Didn’t receive OTP?
+    <form method="POST" action="{% url 'myapp:resend_otp' user.id %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-link p-0 text-decoration-none">
+        Resend
+      </button>
+    </form>
+  </small>
+</div>
+
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}

@@ -1,0 +1,206 @@
+{% load static %}
+{% include 'header.html' %}
+
+<!-- PAGE HEADER -->
+<div class="bg-light border-bottom">
+  <div class="container py-4">
+    <h2 class="fw-bold mb-1">{{ tool.toolname }}</h2>
+    <p class="text-muted mb-0">Available for daily rent</p>
+  </div>
+</div>
+
+<div class="container my-5">
+
+  <div class="row g-5">
+
+    <!-- LEFT SIDE - IMAGE -->
+    <div class="col-lg-6">
+      <div class="border rounded bg-white shadow-sm p-4 d-flex align-items-center justify-content-center"
+           style="height: 450px;">
+
+        {% if tool.toolimage %}
+          <img src="{{ tool.toolimage.url }}"
+               class="img-fluid"
+               style="max-height:100%; max-width:100%; object-fit:contain;">
+        {% else %}
+          <img src="{% static 'images/default_tool.jpg' %}"
+               class="img-fluid"
+               style="max-height:100%; max-width:100%; object-fit:contain;">
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE - DETAILS -->
+    <div class="col-lg-6">
+
+      <h3 class="fw-bold mb-2">{{ tool.toolname }}</h3>
+
+      <div class="mb-3">
+        <strong>Posted by</strong>
+        <p class="text-muted mb-0">
+          {% if tool.user %}
+            {{ tool.user.get_full_name|default:tool.user.username }}
+          {% else %}
+            Unknown
+          {% endif %}
+        </p>
+      </div>
+
+      <h4 class="text-success fw-semibold mb-4">
+        ₹{{ tool.toolprice }} <small class="text-muted">/ day</small>
+      </h4>
+
+      <div class="mb-3">
+        <strong>Description</strong>
+        <p class="text-muted mb-0">{{ tool.tooldescription }}</p>
+      </div>
+
+      <div class="mb-4">
+        <strong>Features</strong>
+        <p class="text-muted mb-0">{{ tool.toolfeatures }}</p>
+      </div>
+
+      <!-- BOOKING CARD -->
+      <div class="card border-0 shadow-sm p-4 mt-4 rounded-4">
+
+        <form method="POST" action="{% url 'mynewapp:add_to_cart' tool.id %}">
+          {% csrf_token %}
+
+          <!-- Quantity -->
+          <label class="form-label fw-semibold">Quantity</label>
+          <div class="input-group mb-2" style="max-width:200px;">
+            <button type="button" class="btn btn-outline-secondary" onclick="decreaseQty()">−</button>
+            <input type="number" id="quantityInput" name="quantity" class="form-control text-center" value="1" min="1" max="{{ tool.total_quantity }}">
+            <button type="button" class="btn btn-outline-secondary" onclick="increaseQty()">+</button>
+          </div>
+
+          <!-- Error Message -->
+          <div id="stockError" class="text-danger small mt-1" style="display:none;"></div>
+          <small class="text-muted d-block mb-4">Available: {{ tool.total_quantity }}</small>
+
+          <!-- Action Buttons -->
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-outline-dark">Add to Rental Cart</button>
+            <a href="{% url 'mynewapp:booktool' tool.id %}" class="btn btn-dark">Request Booking</a>
+          </div>
+
+        </form>
+
+        <div class="mt-3 text-muted small">✔ Verified Listing</div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- SIMILAR TOOLS -->
+  {% if similar_tools %}
+  <div class="mt-5">
+    <h4 class="fw-bold mb-1">Similar Tools</h4>
+    <p class="text-muted mb-4">Other tools you may be interested in</p>
+
+    <div class="row g-4">
+      {% for t in similar_tools %}
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 rounded-4">
+
+          <div class="bg-light d-flex align-items-center justify-content-center" style="height:200px;">
+            {% if t.toolimage %}
+              <img src="{{ t.toolimage.url }}" style="max-width:100%; max-height:100%; object-fit:contain;">
+            {% else %}
+              <img src="{% static 'images/default_tool.jpg' %}" style="max-width:100%; max-height:100%; object-fit:contain;">
+            {% endif %}
+          </div>
+
+          <div class="card-body d-flex flex-column">
+            <h6 class="fw-bold mb-1">{{ t.toolname }}</h6>
+            <p class="text-success fw-semibold mb-2">₹{{ t.toolprice }} / day</p>
+            <p class="text-muted small mb-3">{{ t.tooldescription|truncatewords:12 }}</p>
+            <a href="{% url 'mynewapp:toolview' t.id %}" class="btn btn-outline-dark btn-sm mt-auto">View Details</a>
+          </div>
+
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Quantity Validation Script -->
+<script>
+const input = document.getElementById("quantityInput");
+const errorDiv = document.getElementById("stockError");
+const maxStock = parseInt(input.max);
+const form = input.closest("form");
+
+function showError(message) {
+    errorDiv.textContent = message;
+    errorDiv.style.display = "block";
+    input.classList.add("is-invalid");
+}
+
+function hideError() {
+    errorDiv.style.display = "none";
+    input.classList.remove("is-invalid");
+}
+
+function increaseQty() {
+    let current = parseInt(input.value);
+    if (current < maxStock) {
+        input.value = current + 1;
+        hideError();
+    } else {
+        showError("Only " + maxStock + " unit(s) available.");
+    }
+}
+
+function decreaseQty() {
+    let current = parseInt(input.value);
+    if (current > 1) {
+        input.value = current - 1;
+        hideError();
+    }
+}
+
+input.addEventListener("input", function() {
+    let current = parseInt(input.value);
+    if (current > maxStock) {
+        showError("Only " + maxStock + " unit(s) available.");
+    } else if (current < 1 || isNaN(current)) {
+        showError("Quantity must be at least 1.");
+    } else {
+        hideError();
+    }
+});
+
+form.addEventListener("submit", function(e) {
+    let current = parseInt(input.value);
+    if (current > maxStock || current < 1 || isNaN(current)) {
+        e.preventDefault();
+        showError("Please enter a valid quantity.");
+    }
+});
+</script>
+
+{% include 'footer.html' %}
+
+<style>
+/* Premium styling */
+.card {
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+}
+.btn-outline-dark, .btn-dark {
+  border-radius: 8px;
+}
+.card-body h6 {
+  font-size: 1rem;
+}
+</style>

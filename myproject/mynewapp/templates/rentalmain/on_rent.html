@@ -1,0 +1,244 @@
+{% load static %}
+{% include 'messages.html' %}
+{% include 'header.html' %}
+
+<div class="site-section bg-light">
+  <div class="container mt-5" >
+
+    <!-- Header -->
+    <div class="row mb-4 align-items-center">
+      <div class="col-md-6">
+        <h2 class="mb-1">My Tools on Rent</h2>
+        <p class="text-muted mb-0">
+          Track rentals, payments, and tool returns
+        </p>
+      </div>
+
+      <!-- Add Tool Button -->
+  <div class="col-md-6 text-md-end mt-3 mt-md-0">
+
+  <button class="btn btn-dark btn-sm mb-2"
+          data-bs-toggle="modal"
+          data-bs-target="#addToolModal">
+    + Add Tool
+  </button>
+
+  <br>
+
+  <a href="{% url 'mynewapp:owner_request' %}">
+    <button class="btn btn-dark btn-sm mb-2">
+      Check booking requests
+    </button>
+  </a>
+
+</div>
+
+
+
+    <!-- Add Tool Modal -->
+    <div class="modal fade" id="addToolModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <form method="POST" enctype="multipart/form-data" action="{% url 'mynewapp:tooldetails' %}">
+            {% csrf_token %}
+            <div class="modal-header">
+              <h5 class="modal-title">Add your Tools</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+
+            <div class="modal-body">
+              <!-- Tool Name -->
+              <div class="mb-3">
+                <label for="toolname" class="form-label">Tool Name</label>
+                <input type="text" class="form-control" id="toolname" name="toolname" placeholder="e.g. Drill Machine" required>
+              </div>
+
+               <!-- Tool Description -->
+              <div class="mb-3">
+                <label for="tooldescription" class="form-label">Tool Description</label>
+                <textarea class="form-control" id="tooldescription" name="tooldescription" rows="3" placeholder="Short description" required></textarea>
+              </div>
+
+              <!-- Tool Features -->
+              <div class="mb-3">
+                <label for="toolfeatures" class="form-label">Tool Features</label>
+                <textarea class="form-control" id="toolfeatures" name="toolfeatures" rows="3" placeholder="Features" required></textarea>
+              </div>
+              
+              <!-- Tool Quantity -->
+                <div class="mb-3">
+                  <label for="total_quantity" class="form-label">Total Quantity</label>
+                  <input type="number"
+                        class="form-control"
+                        id="total_quantity"
+                        name="total_quantity"
+                        min="1"
+                        value="1"
+                        required>
+                </div>
+
+              <!-- Tool Price -->
+              <div class="mb-3">
+                <label for="toolprice" class="form-label">Amount per Day (₹)</label>
+                <input type="number" class="form-control" id="toolprice" name="toolprice" placeholder="Enter price per day" step="0.01" required>
+              </div>
+
+              <!-- Tool Image -->
+              <div class="mb-3">
+                <label for="toolimage" class="form-label">Tool Image</label>
+                <input type="file" class="form-control" id="toolimage" name="toolimage" accept="image/*">
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-success">Save Tool</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tools Table -->
+    <div class="table-responsive mt-3">
+      <table class="table table-striped table-hover table-bordered align-middle">
+        <thead class="table-dark text-center">
+          <tr>
+            <th>ID</th>
+            <th>Tool Name</th>
+            <th>Description</th>
+            <th>Features</th>
+            <th>Image</th>
+            <th>Quantity</th>
+            <th>Amount per day</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+       <tbody>
+          {% for tool in tools %}
+            <tr>
+              <td>{{ tool.id }}</td>
+              <td>{{ tool.toolname }}</td>
+              <td>{{ tool.tooldescription }}</td>
+              <td>{{ tool.toolfeatures }}</td>
+              <td class="text-center">
+                {% if tool.toolimage %}
+                  <img src="{{ tool.toolimage.url }}" alt="{{ tool.toolname }}" width="80" height="80">
+                {% else %}
+                  <span class="text-muted">No Image</span>
+                {% endif %}
+              </td>
+              <td>{{tool.total_quantity}}</td>
+              <td>₹ {{ tool.toolprice }}</td>
+              <td class="text-center">
+                 <!-- Edit button triggers modal -->
+                  <button type="button" class="btn btn-sm btn-warning edit-btn me-2" data-bs-toggle="modal" 
+                    data-bs-target="#editModal{{tool.id}}">
+                    Edit
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ tool.id }}">
+                    Delete
+                  </button>
+              </td>
+            </tr>
+            <!-- Modal -->
+        <div class="modal fade" id="editModal{{tool.id}}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+            <form method="POST" action="{% url 'mynewapp:edit' tool.id %}" enctype="multipart/form-data">
+              {% csrf_token %}
+                <div class="modal-header">
+                <h5 class="modal-title">Edit tool</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                <input type="hidden" id="modalToolId">
+
+                <div class="mb-3">
+                    <label class="form-label">Tool Name</label>
+                    <input type="text" id="modalToolName" name ="tool_name" value="{{tool.toolname}}" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea id="modalToolDesc" name="tool_desc" class="form-control" rows="3">{{tool.tooldescription}}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Features</label>
+                    <input type="text" id="modalToolFeat" name="tool_feat" value="{{tool.toolfeatures}}" class="form-control">
+                </div>
+             <div class="mb-3">
+                <label class="form-label">Total Quantity</label>
+                <input type="number"
+                      name="total_quantity"
+                      value="{{ tool.total_quantity }}"
+                      min="1"
+                      class="form-control"
+                      required>
+            </div>
+                <div class="mb-3">
+                    <label class="form-label">Amount per day</label>
+                    <input type="number" id="modalToolPrice" name="tool_price" value="{{tool.toolprice}}" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Image</label>
+                    <input name="tool_img" type="file" accept="image/*">
+                    {% if tool.toolimage %}
+                    <img id="modalToolImage" src="{{ tool.toolimage.url }}" alt="tool Image" class="img-fluid mt-2" style="max-height: 150px;">
+                    {% else %}
+                    <img src="data:image/jpeg;base64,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" width="100" height="100">
+                    {% endif %}
+                  </div>
+
+                </div>
+                <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success">Save</button>
+                </div>
+            </form>
+            </div>
+        </div>
+        </div>
+         <div class="modal fade" id="deleteModal{{ tool.id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                Are you sure you want to delete <strong>{{ tool.toolname }}</strong>?
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="{% url 'mynewapp:deletepage' tool.id %}" class="btn btn-danger">Delete</a>
+              </div>
+            </div>
+          </div>
+        </div>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="text-center text-muted">
+                No tools yet. Use "+ Add Tool" to add one.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- Back Button -->
+    <div class="text-center mt-4">
+      <a href="{% url 'mynewapp:myprofile' %}" class="btn btn-outline-dark">
+        ← Back to Profile
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

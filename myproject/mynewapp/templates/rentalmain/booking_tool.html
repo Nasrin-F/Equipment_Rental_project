@@ -1,0 +1,155 @@
+{% load static %}
+{% include 'header.html' %}
+
+<div class="site-section bg-light">
+  <div class="container">
+
+    <!-- BREADCRUMB -->
+    <div class="row mb-3">
+      <div class="col-12">
+        <a href="{% url 'mynewapp:listing' %}" class="text-decoration-none text-muted">
+          ← Back to Listings
+        </a>
+      </div>
+    </div>
+
+    <!-- TOOL DETAILS -->
+    <div class="row mb-5 align-items-center">
+
+      <!-- IMAGE -->
+      <div class="col-md-6 mb-4 mb-md-0">
+        {% if tool.toolimage %}
+          <img src="{{ tool.toolimage.url }}"
+               class="img-fluid rounded shadow-sm w-100"
+               style="max-height: 420px; object-fit: contain;">
+        {% else %}
+          <img src="{% static 'images/default_tool.jpg' %}"
+               class="img-fluid rounded shadow-sm w-100">
+        {% endif %}
+      </div>
+
+      <!-- DETAILS -->
+      <div class="col-md-6">
+        <h2 class="mb-2">{{ tool.toolname }}</h2>
+
+        <h4 class="text-success mb-3">
+          ₹ {{ tool.toolprice }}
+          <small class="text-muted">/ day</small>
+        </h4>
+
+        <p class="text-muted mb-2">{{ tool.tooldescription }}</p>
+        <p>
+          <strong>Features:</strong><br>
+          {{ tool.toolfeatures }}
+        </p>
+
+        <span class="badge bg-info">
+          Total Quantity: {{ tool.total_quantity }}
+        </span>
+      </div>
+
+    </div>
+
+    <!-- BOOKING FORM -->
+    <div class="row">
+      <div class="col-md-8 mb-4">
+        <div class="card shadow-sm p-4">
+
+          <h4 class="mb-4">Book This Tool</h4>
+
+          <form method="POST" id="booking-form" action="{% url 'mynewapp:booktool' tool.id %}">
+            {% csrf_token %}
+
+            <!-- DATES -->
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Start Date</label>
+                <input type="date" name="date_from" id="date_from" class="form-control" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">End Date</label>
+                <input type="date" name="date_to" id="date_to" class="form-control" required>
+              </div>
+            </div>
+
+            <!-- QUANTITY -->
+            <div class="mb-3">
+              <label class="form-label">Quantity</label>
+              <input type="number" name="quantity" id="quantity" class="form-control"
+                     min="1" max="{{ tool.total_quantity }}" value="1" required>
+            </div>
+
+            <!-- AVAILABILITY MESSAGE -->
+            <div id="availability-msg" class="mb-3 text-danger"></div>
+
+            <!-- PHONE -->
+            <div class="mb-3">
+              <label class="form-label">Contact Number</label>
+              <input type="text" name="contactnumber" class="form-control" placeholder="Enter your phone number" required>
+            </div>
+
+            <!-- NOTES -->
+            <div class="mb-3">
+              <label class="form-label">Special Instructions (optional)</label>
+              <textarea class="form-control" rows="3" name="message" placeholder="Any special request..."></textarea>
+            </div>
+
+            <button type="submit" id="submit-btn" class="btn btn-dark">
+              Send Booking Request
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- STATUS / INFO -->
+      <div class="col-md-4">
+        <div class="card shadow-sm p-4">
+          <h5 class="mb-3">Booking Status</h5>
+          <p class="text-muted mb-2">Select dates and quantity to check availability.</p>
+          <div class="alert alert-secondary mb-0">No booking request sent yet.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- AJAX for checking availability -->
+<script>
+const dateFrom = document.getElementById('date_from');
+const dateTo = document.getElementById('date_to');
+const quantity = document.getElementById('quantity');
+const availabilityMsg = document.getElementById('availability-msg');
+const submitBtn = document.getElementById('submit-btn');
+
+function checkAvailability() {
+    const from = dateFrom.value;
+    const to = dateTo.value;
+    const qty = quantity.value;
+
+    if (!from || !to) {
+        availabilityMsg.textContent = '';
+        submitBtn.disabled = false;
+        return;
+    }
+
+    fetch("{% url 'mynewapp:check_availability' tool.id %}?date_from=" + from + "&date_to=" + to + "&quantity=" + qty)
+    .then(res => res.json())
+    .then(data => {
+        if (data.available < qty) {
+            availabilityMsg.textContent = `Only ${data.available} available for these dates.`;
+            submitBtn.disabled = true;
+        } else {
+            availabilityMsg.textContent = '';
+            submitBtn.disabled = false;
+        }
+    });
+}
+
+dateFrom.addEventListener('change', checkAvailability);
+dateTo.addEventListener('change', checkAvailability);
+quantity.addEventListener('input', checkAvailability);
+</script>
+
+{% include 'footer.html' %}

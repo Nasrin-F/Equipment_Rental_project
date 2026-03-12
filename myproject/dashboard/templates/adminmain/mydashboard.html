@@ -1,0 +1,152 @@
+{% load static %}
+{% include 'header.html' %}
+
+<div class="site-section bg-light">
+  <div class="container mt-5 pt-5">
+
+    <!-- HEADER -->
+    <div class="row mb-4">
+      <div class="col text-center">
+        <h2 class="mb-2">Admin Dashboard</h2>
+        <p class="text-muted">Complete overview of the platform</p>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="row text-center mb-5">
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm p-3">
+          <h6>Total Users</h6>
+          <h3>{{ total_users }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm p-3">
+          <h6>Total Tools</h6>
+          <h3>{{ total_tools }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm p-3">
+          <h6>Total Bookings</h6>
+          <h3>{{ total_bookings }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm p-3 bg-warning text-dark">
+          <h6>Pending Requests</h6>
+          <h3>{{ pending_bookings }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm p-3 bg-success text-white">
+          <h6>Approved</h6>
+          <h3>{{ approved_bookings }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm p-3 bg-info text-white">
+          <h6>Paid</h6>
+          <h3>{{ paid_bookings }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm p-3 bg-dark text-white">
+          <h6>Total Revenue</h6>
+          <h3 class="text-white">₹ {{ total_revenue }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD ACTIONS -->
+    <div class="row text-center mb-5">
+      <div class="col-md-3 mb-2">
+        <a href="{% url 'dashboard:view_users' %}" class="btn btn-outline-dark w-100">
+          👥 Manage Users
+        </a>
+      </div>
+      <div class="col-md-3 mb-2">
+        <a href="{% url 'dashboard:view_bookings' %}" class="btn btn-outline-dark w-100">
+          📑 View Bookings
+        </a>
+      </div>
+      <div class="col-md-3 mb-2">
+        <a href="{% url 'dashboard:view_tools' %}" class="btn btn-outline-dark w-100">
+          🛠 View Tools
+        </a>
+      </div>
+      <div class="col-md-3 mb-2">
+        <a href="{% url 'dashboard:revenue_report' %}" class="btn btn-outline-dark w-100">
+          💰 Revenue Reports
+        </a>
+      </div>
+    </div>
+
+    <!-- RECENT BOOKINGS -->
+    <div class="card shadow-sm mb-5">
+      <div class="card-header bg-dark text-white">Recent Bookings</div>
+      <div class="card-body table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr class="text-center">
+              <th>#</th>
+              <th>Tool</th>
+              <th>Owner</th>
+              <th>Renter</th>
+              <th>Dates</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in recent_bookings %}
+            <tr class="text-center">
+              <td>{{ forloop.counter }}</td>
+              <td>{{ b.tool.toolname }}</td>
+              <td>{{ b.tool.user.username }}</td>
+              <td>{{ b.renter.username }}</td>
+              <td>{{ b.date_from }} → {{ b.date_to }}</td>
+              <td>
+                <span class="badge
+                  {% if b.status == 'pending' %}bg-warning text-dark
+                  {% elif b.status == 'approved' %}bg-success
+                  {% elif b.status == 'paid' %}bg-info text-dark
+                  {% elif b.status == 'rejected' %}bg-danger
+                  {% else %}bg-secondary{% endif %}">
+                  {{ b.status|upper }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted">No bookings yet</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RECENT TOOLS -->
+    <div class="card shadow-sm mb-5">
+      <div class="card-header bg-dark text-white">Recently Added Tools</div>
+      <div class="card-body">
+        <div class="row">
+          {% for tool in recent_tools %}
+          <div class="col-md-4 mb-3">
+            <div class="border rounded p-3">
+              <h6>{{ tool.toolname }}</h6>
+              <p class="mb-1 text-muted">Owner: {{ tool.user.username }}</p>
+              <strong>₹ {{ tool.toolprice }} / day</strong>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-muted text-center">No tools added yet</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}

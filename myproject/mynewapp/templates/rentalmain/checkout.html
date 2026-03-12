@@ -1,0 +1,330 @@
+{% load static %}
+{% include 'header.html' %}
+
+<div class="container my-5">
+
+  <h3 class="fw-bold mb-4" style="font-size: 1.8rem;">Checkout</h3>
+
+  {% if cart_items %}
+  <form method="POST">
+    {% csrf_token %}
+    <div class="row g-4">
+
+      <!-- LEFT SIDE -->
+      <div class="col-lg-7">
+
+        <!-- Rental Dates Card -->
+        <div class="card shadow-sm border-0 mb-5 rounded-3">
+          <div class="card-body">
+            <h5 class="mb-3 fw-semibold">Rental Dates</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-medium">From Date</label>
+                <input type="date" name="date_from" id="dateFrom" class="form-control rounded-pill" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">To Date</label>
+                <input type="date" name="date_to" id="dateTo" class="form-control rounded-pill" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Details Card -->
+        <div class="card shadow-sm border-0 rounded-3">
+          <div class="card-body">
+            <h5 class="mb-3 fw-semibold">Contact Details</h5>
+            <label class="form-label fw-medium">Contact Number</label>
+            <input type="text" name="contactnumber" class="form-control rounded-pill" placeholder="+1 123 456 7890" required>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT SIDE -->
+      <div class="col-lg-5">
+
+        <!-- Order Summary Card -->
+        <div class="card shadow-sm border-0 rounded-3">
+          <div class="card-body">
+            <h5 class="mb-4 fw-semibold">Order Summary</h5>
+
+            <table class="table align-middle mb-3">
+              <tbody>
+                {% for item in cart_items %}
+                <tr>
+                  <td>
+                    <strong>{{ item.tool.toolname }}</strong><br>
+                    <small class="text-muted">₹{{ item.tool.toolprice }} × {{ item.quantity }}</small>
+                  </td>
+                  <td class="text-end">₹{{ item.subtotal }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+
+            <hr>
+
+            <p class="mb-1 fw-medium">Daily Total: ₹{{ total_price }}</p>
+            <p class="mb-1 fw-medium" id="daysDisplay">Days: 0</p>
+            <h5 class="text-success fw-bold" id="finalTotal">Total: ₹0</h5>
+            <input type="hidden" name="final_price" id="finalPriceInput">
+
+            <button type="submit" class="btn btn-dark w-100 mt-3 rounded-pill shadow-sm">
+              Confirm Booking
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </form>
+
+  {% else %}
+  <div class="alert alert-info shadow-sm rounded-3">
+    Your cart is empty.
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- TOOLBOT FLOATING BUTTON -->
+<div id="toolbot-button"
+     class="shadow-lg"
+     style="position:fixed;bottom:25px;right:25px;background:#111;color:white;padding:12px 18px;border-radius:30px;cursor:pointer;z-index:999;transition:all 0.2s;">
+  💬 Need a Better Price?
+</div>
+
+<!-- TOOLBOT CHAT POPUP -->
+<div id="toolbot-chat"
+     class="shadow-lg rounded-3"
+     style="display:none;position:fixed;bottom:80px;right:25px;width:320px;background:white;z-index:999;">
+
+  <div class="d-flex justify-content-between align-items-center p-2 rounded-top" style="background:#111;color:white;">
+    <span>ToolBot 🤖</span>
+    <span style="cursor:pointer;font-size:18px;" onclick="closeToolbot()">✖</span>
+  </div>
+
+  <div id="chat-box" style="height:220px;overflow-y:auto;padding:10px;background:#f8f8f8;">
+    <p><b>ToolBot 🤖:</b> Hi! Renting for many days or booking many tools? I might give you a discount.</p>
+  </div>
+
+  <div class="p-2">
+    <div class="input-group mb-2">
+      <input type="text" id="chatInput" class="form-control rounded-pill" placeholder="Ask ToolBot for a discount...">
+      <button class="btn btn-dark rounded-pill" onclick="sendChat()">Send</button>
+    </div>
+    <button id="acceptBtn" class="btn btn-success w-100 rounded-pill" onclick="acceptOffer()" style="display:none;">
+      Accept Discount
+    </button>
+  </div>
+
+</div>
+
+
+<script>
+
+
+
+// DATE ELEMENTS
+
+const dateFrom = document.getElementById("dateFrom")
+const dateTo = document.getElementById("dateTo")
+
+const daysDisplay = document.getElementById("daysDisplay")
+const finalTotal = document.getElementById("finalTotal")
+const finalPriceInput = document.getElementById("finalPriceInput")
+
+const dailyTotal = {{ total_price }}
+
+let rentalDays = 0
+let pendingDiscount = 0
+let discountApplied = false
+
+
+// CALCULATE TOTAL PRICE
+
+function calculateTotal(){
+
+if(!dateFrom.value || !dateTo.value) return
+
+const start = new Date(dateFrom.value)
+const end = new Date(dateTo.value)
+
+rentalDays = Math.floor((end-start)/(1000*60*60*24)) + 1
+
+if(rentalDays <= 0){
+
+daysDisplay.textContent = "Days: 0"
+finalTotal.textContent = "Total: ₹0"
+finalPriceInput.value = 0
+return
+
+}
+
+daysDisplay.textContent = "Days: " + rentalDays
+
+let total = rentalDays * dailyTotal
+
+finalTotal.textContent = "Total: ₹" + total.toFixed(2)
+finalPriceInput.value = total.toFixed(2)
+
+}
+
+dateFrom.addEventListener("change", calculateTotal)
+dateTo.addEventListener("change", calculateTotal)
+
+
+// TOOLBOT BUTTON
+
+document.getElementById("toolbot-button").onclick = function(){
+
+const chat = document.getElementById("toolbot-chat")
+
+if(chat.style.display === "none"){
+chat.style.display = "block"
+}else{
+chat.style.display = "none"
+}
+
+}
+
+
+// CLOSE CHAT
+
+function closeToolbot(){
+document.getElementById("toolbot-chat").style.display = "none"
+}
+
+
+// CSRF
+
+function getCookie(name){
+
+let cookieValue = null
+
+if(document.cookie){
+
+const cookies = document.cookie.split(";")
+
+for(let cookie of cookies){
+
+cookie = cookie.trim()
+
+if(cookie.startsWith(name + "=")){
+cookieValue = decodeURIComponent(cookie.substring(name.length + 1))
+}
+
+}
+
+}
+
+return cookieValue
+
+}
+
+
+// SEND CHAT
+
+function sendChat(){
+
+const input = document.getElementById("chatInput")
+const msg = input.value.trim()
+
+if(!msg) return
+
+sendMessage(msg)
+
+input.value = ""
+
+}
+
+
+// AI REQUEST
+
+function sendMessage(msg){
+
+const chatBox = document.getElementById("chat-box")
+
+// Prevent multiple discounts
+
+if(discountApplied){
+
+chatBox.innerHTML += "<p><b>You:</b> " + msg + "</p>"
+chatBox.innerHTML += "<p><b>ToolBot 🤖:</b> A discount has already been applied to this order.</p>"
+
+chatBox.scrollTop = chatBox.scrollHeight
+return
+
+}
+
+chatBox.innerHTML += "<p><b>You:</b> " + msg + "</p>"
+
+fetch("{% url 'mynewapp:ai_negotiation' %}",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"X-CSRFToken":getCookie("csrftoken")
+},
+
+body:JSON.stringify({
+message:msg,
+rental_days:rentalDays
+})
+
+})
+
+.then(res => res.json())
+
+.then(data => {
+
+chatBox.innerHTML += "<p><b>ToolBot 🤖:</b> " + data.reply + "</p>"
+
+if(data.discount > 0 && !discountApplied){
+
+pendingDiscount = data.discount
+document.getElementById("acceptBtn").style.display="block"
+
+}
+
+chatBox.scrollTop = chatBox.scrollHeight
+
+})
+
+}
+
+
+// ACCEPT DISCOUNT
+
+function acceptOffer(){
+
+if(pendingDiscount <= 0) return
+
+let currentTotal = parseFloat(finalTotal.textContent.replace("Total: ₹",""))
+
+if(!currentTotal) return
+
+let newTotal = currentTotal - (currentTotal * pendingDiscount / 100)
+
+finalTotal.textContent = "Total: ₹" + newTotal.toFixed(2)
+finalPriceInput.value = newTotal.toFixed(2)
+
+const chatBox = document.getElementById("chat-box")
+
+chatBox.innerHTML += "<p><b>ToolBot 🤖:</b> Great! I've applied the discount to your total.</p>"
+
+chatBox.scrollTop = chatBox.scrollHeight
+
+pendingDiscount = 0
+discountApplied = true
+
+document.getElementById("acceptBtn").style.display = "none"
+
+}
+
+</script>
+
+{% include 'footer.html' %}

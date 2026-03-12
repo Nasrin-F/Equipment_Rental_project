@@ -1,0 +1,95 @@
+{% load static %}
+{% include 'header.html' %}
+{% include 'messages.html' %}
+
+<div class="site-section bg-light">
+  <div class="container">
+
+    <div class="row mb-4 mt-5">
+      <div class="col text-center">
+        <h2 class="mb-2">Users</h2>
+        <p class="text-muted">Manage registered users</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-dark text-center">
+            <tr>
+              <th>#</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for u in users %}
+            <tr class="text-center">
+              <td>{{ forloop.counter }}</td>
+              <td>{{ u.username }}</td>
+              <td>{{ u.email }}</td>
+              <td>
+                <button class="btn btn-sm btn-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteUserModal{{ u.id }}">
+                  Delete
+                </button>
+              </td>
+            </tr>
+
+            <!-- DELETE USER MODAL -->
+            <div class="modal fade" id="deleteUserModal{{ u.id }}" tabindex="-1">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                  <div class="modal-header">
+                    <h5 class="modal-title">Delete User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <div class="modal-body">
+                    Are you sure you want to <strong>delete</strong> this user?<br><br>
+                    <strong>Username:</strong> {{ u.username }}<br>
+                    <strong>Email:</strong> {{ u.email }}
+                  </div>
+
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                      Cancel
+                    </button>
+
+                    <a href="{% url 'dashboard:delete_user' u.id %}"
+                       class="btn btn-danger">
+                      Yes, Delete
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                No users found.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="{% url 'dashboard:mydashboard' %}" class="btn btn-outline-dark">
+        ← Back to Dashboard
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}

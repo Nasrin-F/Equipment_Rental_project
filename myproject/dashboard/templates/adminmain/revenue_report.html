@@ -1,0 +1,54 @@
+{% include 'header.html' %}
+
+<div class="container mt-5 pt-5">
+  <h3 class="mb-5 mt-5 text-center">Revenue Report</h3>
+
+  <div class="card shadow-sm p-4 mb-4">
+    <!-- Revenue by Customer -->
+    <h5 class="mb-3">Revenue by Customer</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Paid Bookings</th>
+            <th>Owner Earnings (₹)</th>
+            <th>Platform Revenue (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for customer, data in customer_revenue.items %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ customer.username }}</td>
+            <td>{{ data.bookings_count }}</td>
+            <td>₹ {{ data.owner_earning|floatformat:2 }}</td>
+            <td>₹ {{ data.platform_cut|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-muted">No paid bookings yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <hr>
+
+    <!-- Total Revenue -->
+    <p class="fw-bold text-end fs-5">
+      Total Owner Earnings: ₹ {{ total_owner_earning|floatformat:2 }}<br>
+      Total Platform Revenue: ₹ {{ total_platform_revenue|floatformat:2 }}
+    </p>
+  </div>
+
+  <div class="text-center">
+    <a href="{% url 'dashboard:mydashboard' %}" class="btn btn-outline-dark">
+      ← Back to Dashboard
+    </a>
+  </div>
+</div>
+
+{% include 'footer.html' %}

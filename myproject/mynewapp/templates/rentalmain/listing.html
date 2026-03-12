@@ -1,0 +1,130 @@
+{% load static %}
+{% include 'header.html' %}
+
+<div class="site-section bg-light">
+  <div class="container">
+
+    <!-- Page Header -->
+    <div class="row mb-5 mt-5">
+      <div class="col-lg-7">
+        <h2 class="fw-bold display-5">Equipment Listings</h2>
+        <p class="text-muted">Reliable tools available for rent at competitive prices.</p>
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="row mb-5 justify-content-center">
+      <div class="col-md-8">
+        <form id="searchForm" class="d-flex shadow-sm rounded overflow-hidden" method="GET">
+          <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            class="form-control border-0 px-3 py-2"
+            placeholder="Search equipment (e.g. drill, cutter, mixer...)"
+          >
+          <button type="submit" class="btn btn-dark d-flex align-items-center px-3">
+            <i class="fas fa-search"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tools Listing -->
+    <div class="row g-4">
+      {% for tool in tools %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100 border-0">
+          <!-- Tool Image -->
+          {% if tool.toolimage %}
+          <img src="{{ tool.toolimage.url }}" class="card-img-top" alt="{{ tool.toolname }}" style="height:200px; object-fit:cover;">
+          {% else %}
+          <img src="{% static 'images/default_tool.jpg' %}" class="card-img-top" alt="{{ tool.toolname }}" style="height:200px; object-fit:cover;">
+          {% endif %}
+
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title fw-bold">{{ tool.toolname }}</h5>
+            <p class="card-text text-muted mb-2">{{ tool.tooldescription|truncatechars:80 }}</p>
+            <p class="text-muted mb-2"><strong>Features:</strong> {{ tool.toolfeatures|truncatechars:50 }}</p>
+            <p class="fw-bold mb-3">₹{{ tool.toolprice }} / day</p>
+
+            {% if user.is_authenticated %}
+            <a href="{% url 'mynewapp:toolview' tool.id %}" class="btn btn-dark btn-sm mt-auto">View Details</a>
+            {% else %}
+            <a href="{% url 'myapp:login' %}?next={% url 'mynewapp:toolview' tool.id %}" class="btn btn-outline-dark btn-sm mt-auto">
+              Login to View Details
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center">
+        <p class="text-muted">No tools available for rent yet.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="row mt-5">
+      <div class="col-12 text-center">
+        <nav aria-label="Page navigation">
+          <ul class="pagination justify-content-center">
+            <li class="page-item"><a class="page-link" href="#">1</a></li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}
+
+<style>
+/* Refined premium styling */
+.card {
+  border-radius: 12px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+}
+
+.btn-dark {
+  border-radius: 8px;
+}
+
+.btn-outline-dark {
+  border-radius: 8px;
+}
+
+.card-title {
+  font-size: 1.2rem;
+}
+
+.card-text {
+  font-size: 0.9rem;
+}
+
+.site-section h2 {
+  font-size: 2rem;
+}
+
+.site-section p {
+  font-size: 0.95rem;
+}
+
+input.form-control {
+  height: 45px;
+  font-size: 0.95rem;
+}
+
+button.btn {
+  height: 45px;
+}
+</style>

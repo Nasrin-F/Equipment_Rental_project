@@ -1,0 +1,48 @@
+{% load static %}
+
+{% include 'messages.html' %}
+{% include 'header.html' %}
+
+<div class="hero" style="background-image: url('{% static 'images/image.jpg' %}'); 
+     background-size: cover;
+     background-position: center;
+     min-height: 100vh;
+     display: flex;
+     align-items: flex-start;
+     justify-content: center;
+     padding-top: 180px;">
+    
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="card p-4 shadow-lg" style="border-radius: 10px;">
+
+          <h2 class="text-center mb-4" style="font-size: 1.75rem;">Login</h2>
+          
+          <form method="POST" action="{% url 'myapp:login' %}">
+            {% csrf_token %}
+            
+            <div class="form-group mb-3">
+              <label for="username" class="form-label" style="font-size: 1rem;">Username or Email</label>
+              <input type="text" id="username" name="username" class="form-control" placeholder="Enter username or email" required>
+            </div>
+            
+            <div class="form-group mb-3">
+              <label for="password" class="form-label" style="font-size: 1rem;">Password</label>
+              <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" required>
+            </div>
+            
+            <div class="d-grid mb-3">
+              <button type="submit" class="btn btn-dark btn-block">Login</button>
+            </div>
+            
+            <p class="text-center mb-0" style="font-size: 0.95rem;">Don't have an account? <a href="{% url 'myapp:signup' %}">Sign Up here</a></p>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include 'footer.html' %}

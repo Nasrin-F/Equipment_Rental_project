@@ -1,0 +1,66 @@
+{% load static %}
+{% include 'header.html' %}
+
+<div class="bg-image d-flex align-items-start"
+     style="
+        background-image: url('{% static 'images/image.jpg' %}');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: calc(100vh + 120px);
+        padding-top: 40px;
+     ">
+
+
+  <div class="container">
+
+    <!-- PROFILE HEADING (ALONE, ABOVE) -->
+   <div class="row mb-5" style="margin-top: 120px;">
+  <div class="col-12 text-center text-white">
+    <h1 class="fw-bold">My Profile</h1>
+    <p class="lead">Manage your rentals and tools listed for rent</p>
+  </div>
+</div>
+
+
+    <!-- BOXES ROW -->
+    <div class="row justify-content-center g-4 mt-4">
+
+      <div class="col-md-5">
+        <div class="card shadow-lg text-center h-100">
+          <div class="card-body">
+            <span class="icon icon-handshake-o display-4 text-primary mb-3 d-block"></span>
+            <h4 class="card-title">My Rented Tools</h4>
+            <p class="text-muted">
+              View tools you have rented, rental dates, due dates, and prices.
+            </p>
+            <a href="{% url 'mynewapp:mybookings' %}" class="btn btn-dark">
+              View Rented Tools
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-5">
+        <div class="card shadow-lg text-center h-100">
+          <div class="card-body">
+            <span class="icon icon-build display-4 text-dark mb-3 d-block"></span>
+            <h4 class="card-title">My Tools on Rent</h4>
+            <p class="text-muted">
+              Manage tools you have listed for rent and track their status.
+            </p>
+            <a href="{% url 'mynewapp:onrent' %}" class="btn btn-dark">
+              View My Tools
+            </a>
+          </div>
+        </div>
+      </div>
+      <!-- <a href="{% url 'mynewapp:dashboard' %}" class="btn btn-primary">
+  Rental Dashboard
+</a> -->
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}

@@ -1,0 +1,138 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+  <title>EquipmentRental &mdash; Free Website Template by Colorlib</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <!-- Icon Fonts -->
+  <link rel="stylesheet" href="{% static 'fonts/icomoon/style.css' %}">
+  <link rel="stylesheet" href="{% static 'fonts/flaticon/font/flaticon.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+  <!-- Additional CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+<div class="site-wrap" id="home-section">
+
+  <!-- HEADER / NAVBAR -->
+  <header class="site-navbar site-navbar-target">
+    <div class="container">
+      <div class="row align-items-center">
+
+        <!-- LOGO -->
+        <div class="col-3">
+          <div class="site-logo">
+            <a href="{% url 'myapp:home' %}" class="text-white">
+              <strong>EquipmentRental</strong>
+            </a>
+          </div>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div class="col-9 text-end">
+
+          <!-- DESKTOP MENU -->
+          <nav class="site-navigation d-none d-lg-block" role="navigation">
+            <ul class="site-menu main-menu ms-auto">
+
+              <li><a href="{% url 'myapp:home' %}" class="nav-link">Home</a></li>
+              <li><a href="{% url 'mynewapp:listing' %}" class="nav-link">Listing</a></li>
+              <li><a href="{% url 'myapp:testimonials' %}" class="nav-link">Testimonials</a></li>
+              <li><a href="{% url 'myapp:blog' %}" class="nav-link">Blog</a></li>
+              <li><a href="{% url 'myapp:about' %}" class="nav-link">About</a></li>
+              <li><a href="{% url 'myapp:contact' %}" class="nav-link">Contact</a></li>
+              <li><a href="{% url 'mynewapp:cart' %}" class="nav-link">Cart</a></li>
+
+              
+
+              {% if user.is_authenticated %}
+                <!-- Profile link -->
+                <li><a href="{% url 'mynewapp:myprofile' %}" class="nav-link">Profile</a></li>
+
+                <!-- Username dropdown -->
+                <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" href="#" role="button"
+                     data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle me-1"></i> {{ user.username }}
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <span class="dropdown-item-text fw-bold text-center"> {{ user.username }}</span>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <a class="dropdown-item" href="#">🔒 Change Password</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item text-danger" href="{% url 'myapp:logout' %}">🚪 Logout</a>
+                    </li>
+                  </ul>
+                </li>
+              {% else %}
+                <li><a href="{% url 'myapp:login' %}" class="nav-link">Login</a></li>
+              {% endif %}
+
+            </ul>
+          </nav>
+
+        </div>
+      </div>
+    </div>
+  </header>
+
+</div>
+
+<!-- NAVBAR STYLES -->
+<style>
+.site-navbar {
+    background-color: rgb(70, 35, 35);
+    position: fixed;
+    width: 100%;
+    z-index: 9999;
+    padding: 15px 0;
+}
+
+.site-navbar a {
+    color: #fff !important;
+    text-decoration: none;
+}
+
+.site-navbar a:hover {
+    color: #ddd !important;
+}
+
+.dropdown-menu {
+    background-color: rgb(70, 35, 35);
+    min-width: 200px;
+    border-radius: 8px;
+}
+
+.dropdown-item, .dropdown-item-text {
+    color: #fff !important;
+}
+
+.dropdown-item:hover {
+    background-color: #5a3737 !important;
+}
+
+.dropdown-divider {
+    border-color: #6c757d;
+}
+</style>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

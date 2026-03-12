@@ -1,0 +1,180 @@
+{% load static %}
+{% include 'header.html' %}
+{% include 'messages.html' %}
+
+<div class="site-section bg-light">
+  <div class="container">
+
+    <div class="row mb-4 mt-5">
+      <div class="col text-center">
+        <h2 class="mb-2">My Bookings</h2>
+        <p class="text-muted">Track the tools you’ve requested for rent</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-dark text-center">
+            <tr>
+              <th>#</th>
+              <th>Tool</th>
+              <th>Owner</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Contact</th>
+              <th>Quantity</th>
+              <th>Requested On</th>
+              <th>Price</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for booking in bookings %}
+            <tr class="text-center">
+              <td>{{ forloop.counter }}</td>
+              <td><strong>{{ booking.tool.toolname }}</strong></td>
+              <td>{{ booking.tool.user.username }}</td>
+              <td>{{ booking.date_from }}</td>
+              <td>{{ booking.date_to }}</td>
+              <td>{{ booking.contactnumber }}</td>
+              <td>{{ booking.quantity }}</td>
+              <td>{{ booking.created_at|date:"d M Y" }}</td>
+              <td>₹ {{ booking.total_price }}</td>
+
+              <td>
+                {% if booking.status == 'pending' %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+
+                {% elif booking.status == 'approved' %}
+                  <div class="d-flex flex-column align-items-center gap-2">
+                    <span class="badge bg-success">Approved</span>
+
+                    <div class="d-flex gap-2 mt-1">
+                      <!-- PAY NOW -->
+                      <button class="btn btn-sm btn-info"
+                              data-bs-toggle="modal"
+                              data-bs-target="#payModal{{ booking.id }}">
+                        Pay Now
+                      </button>
+
+                      <!-- CANCEL -->
+                      <button class="btn btn-sm btn-danger"
+                              data-bs-toggle="modal"
+                              data-bs-target="#cancelModal{{ booking.id }}">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+
+                {% elif booking.status == 'rejected' %}
+                  <span class="badge bg-danger">Rejected</span>
+
+                {% elif booking.status == 'paid' %}
+                <div class="d-flex flex-column align-items-center gap-2">
+                  <span class="badge bg-info text-dark">Paid</span>
+
+                  <a href="{% url 'mynewapp:view_receipt' booking.id %}"
+                    class="btn btn-sm btn-outline-dark mt-1">
+                    View Receipt
+                  </a>
+                </div>
+
+
+                {% elif booking.status == 'completed' %}
+                  <span class="badge bg-secondary">Completed</span>
+
+                {% elif booking.status == 'cancelled' %}
+                  <span class="badge bg-dark">Cancelled</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            <!-- PAY NOW MODAL -->
+            <div class="modal fade" id="payModal{{ booking.id }}" tabindex="-1">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                  <div class="modal-header">
+                    <h5 class="modal-title">Confirm Payment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <div class="modal-body">
+                    You are about to pay for:<br><br>
+                    <strong>Tool:</strong> {{ booking.tool.toolname }}<br>
+                    <strong>Owner:</strong> {{ booking.tool.user.username }}<br>
+                    <strong>Amount:</strong> ₹ {{ booking.total_price }}<br><br>
+                    Proceed with payment?
+                  </div>
+
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                      Cancel
+                    </button>
+
+                    <a href="{% url 'mynewapp:update_booking' booking.id 'paid' %}"
+                       class="btn btn-info">
+                      Yes, Pay Now
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- CANCEL MODAL -->
+            <div class="modal fade" id="cancelModal{{ booking.id }}" tabindex="-1">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                  <div class="modal-header">
+                    <h5 class="modal-title">Cancel Booking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <div class="modal-body">
+                    Are you sure you want to <strong>cancel</strong> this booking?<br><br>
+                    <strong>Tool:</strong> {{ booking.tool.toolname }}<br>
+                    <strong>From:</strong> {{ booking.date_from }} to {{ booking.date_to }}
+                  </div>
+
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                      Keep Booking
+                    </button>
+
+                    <a href="{% url 'mynewapp:update_booking' booking.id 'cancelled' %}"
+                       class="btn btn-danger">
+                      Yes, Cancel
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            {% empty %}
+            <tr>
+              <td colspan="9" class="text-center text-muted py-4">
+                You have not made any booking requests yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="{% url 'mynewapp:listing' %}" class="btn btn-outline-dark">
+        ← Browse Tools
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% include 'footer.html' %}

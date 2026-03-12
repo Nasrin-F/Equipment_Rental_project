@@ -1,0 +1,53 @@
+{% load static %}
+
+{% include 'messages.html' %}
+
+{% include 'header.html' %}
+
+
+
+<div class="container py-5 mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <div class="text-start mt-3">
+                <p><strong>Name:</strong> {{ user.username }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Phone:</strong> {{ user.mobilenum }}</p>
+          </div>
+
+
+          <h4 class="mb-3">Confirm Account Creation</h4>
+
+          <p class="text-muted">
+  Your details have been verified successfully.
+  <br>
+  Do you want to create your account now?
+</p>
+
+<div class="d-flex justify-content-center gap-3 mt-4">
+
+  <form method="POST" action="{% url 'myapp:create_account' user.id %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success px-4">
+      Yes, Create Account
+    </button>
+  </form>
+
+  <a href="{% url 'myapp:signup' %}" class="btn btn-outline-danger px-4">
+    Cancel
+  </a>
+
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% include 'footer.html' %}
